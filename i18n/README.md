@@ -52,25 +52,45 @@ Phase 1 is done:
 - Appendices C and E
 - the lifecycle checks data
 
+Phase 2 is done:
+- the detailed checks (`06_보안점검표와_보완방법.md`) and the reference procedures
+  (`참고자료/생명주기별_점검연결.md`)
+- the setup and run reference and the guide data (`readerGuideWorkflows`, `readerCommonReferences`,
+  `readerGuideFieldRoles`, `readerPractical*`, `readerProfileFindings`)
+- the "Applies to" text of every check, and the alt text of the figures
+- the seven figures, redrawn in English in `assets/en/` (see `figures/README.md`)
+
 All page titles are also translated, so the sidebar reads in one language.
 
-Still in Korean, and shown with a notice:
-- phase 2: the detailed checks (`06_보안점검표와_보완방법.md`), the setup and run reference, and
-  the reference procedures
-- phase 3: Appendices A, B and D, and the threat map
+Still in Korean:
+- phase 3: Appendices A, B and D, and the threat map. Pages in this group show a notice.
+- the scenario titles, cards and tags that check pages take from Appendix B. These are part of
+  phase 3.
 
 To add a phase:
 1. Add the documents and data keys to `SCOPE_PAGES` and `SCOPE_DATA` in `build_en.py`.
 2. Extract their units with `i18n.units()` / `i18n.walk_strings()`.
 3. Translate the units by hand and check them with `check_batch.py`.
-4. Merge them with `merge.py`.
-5. Build.
+4. When batches were translated in parallel, run `harmonize.py WORK`. It makes recurring labels
+   read the same, such as status badges, "Normal behavior:" and requirement names in links.
+5. Merge them with `merge.py`.
+6. Build.
 
 Some reader code finds content by its Korean wording; `CODE_PATCHES` in `build_en.py` lists those
 places. Examples are the headings and table labels in the detailed checks, and the phrases
 highlighted by `readerMarkImportant`. When a document joins the scope, give those comparisons the
-English wording as well. To verify, render every route in `ko/` and `en/` and compare the markup
-(tags, classes, ids, links). The two must match.
+English wording as well:
+- `pinned.tsv` lists the English wording such code expects. `check_batch.py` enforces it.
+- A pinned sentence start takes precedence over the engine-name rule.
+- A `<summary>` that starts with an engine name (vLLM, SGLang) must start with it in English too.
+  The reader shows those sections only for the selected engine.
+
+To verify, render every route in `ko/` and `en/` and compare the markup (tags, classes, ids, links
+and `data-check-id`). Block structure must match in order. Inline tags only have to match as a
+multiset, because English word order can move them within a sentence. Ignore
+`mark.reader-marker`; the highlighted phrases differ between languages.
+
+At the end of phase 2, all 149 routes matched.
 
 ## Building
 

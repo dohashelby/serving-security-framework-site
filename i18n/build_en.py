@@ -64,11 +64,21 @@ STATIC = [
     ('content:"위협지도를 불러오는 중…"', 'content:"Loading the threat map…"', 1),
 ]
 
-# Documents and data translated so far (phase 1). Later phases add to these sets.
+# Documents and data translated so far (phases 1 and 2). Later phases add to these sets.
 SCOPE_PAGES = {'README.md', '01_프레임워크_소개.md', '02_서빙구조와_보안위협.md', '03_보안목표와_보호기준.md',
                '04_정책과_운영책임.md', '05_환경확인과_점검준비.md', '07_시험수행과_결과판정.md',
-               '부록_D_평가양식과_사례.md', '부록_G_판본과_확인범위.md'}
-SCOPE_DATA = {'readerLifecycle', 'readerLifecycleVerification', 'readerCheckOverview'}
+               '부록_D_평가양식과_사례.md', '부록_G_판본과_확인범위.md',
+               # phase 2
+               '06_보안점검표와_보완방법.md', '참고자료/생명주기별_점검연결.md'}
+SCOPE_DATA = {'readerLifecycle', 'readerLifecycleVerification', 'readerCheckOverview',
+              # phase 2
+              'readerGuideWorkflows', 'readerCommonReferences', 'readerGuideFieldRoles', 'readerPracticalFields',
+              'readerPracticalEngineBasics', 'readerPracticalNotesData', 'readerProfileFindings'}
+
+# Figures redrawn in English (assets/en/<same name>.png) for the translated documents.
+EN_FIGURES = ['35d0846a7c75a72526e4867a', '4e03205531f3f03c20a686f7', 'd75fb66407df8eff93241ea9',
+              'bd54beca86ac01dd66ff5f77', '2579fe979e537045ce519a70', '6f2b0d29bd38d552fb31a385',
+              '32a502189f7f815ac47ab727']
 
 # Reader code that reads document text: accept the English wording too (documents may still be Korean
 # while their translation is pending). (old, new, expected count)
@@ -83,11 +93,88 @@ CODE_PATCHES = [
     # The lifecycle data's topic.section is translated; keep the anchor id for both languages.
     # readerDecorateBody marks key paragraphs, decision headings and important phrases by their text.
     ("'진행 순서:'];", "'진행 순서:','Sequence:'];", 1),
-    ("'수집 장애와 증거 부족의 판정']);", "'수집 장애와 증거 부족의 판정','When the policy is not yet defined','When an exception expires']);", 1),
+    ("'수집 장애와 증거 부족의 판정']);", "'수집 장애와 증거 부족의 판정','When the policy is not yet defined','When an exception expires',"
+     "'Verdicts for collection failures and insufficient evidence']);", 1),
     # English fragments of exactly the paragraphs the Korean phrases mark (each occurs once).
     ("'미확인으로 남긴다'];", "'미확인으로 남긴다','with approved models and code','leave the result as Unverified',"
      "'collection failed, record Unverified','could not be prepared as Not run and Unverified','Leave that scope as Unverified'];", 1),
     ("topic.section==='운영 전 시험'", "['운영 전 시험','Pre-operation tests'].includes(topic.section)", 1),
+    # Protection area names (display only; chapter 6 is split by anchor ids).
+    ("const chapter6Names=['인증·접근 통제','모델·소프트웨어 무결성','입력 검증·실행 안전','실행 상태 격리·재사용','정보·통신 보호',"
+     "'서비스 가용성','구성·변경 관리','감사 기록·상태 확인'];",
+     "const chapter6Names=['Authentication and access control','Model and software integrity','Input validation and execution safety',"
+     "'Execution state isolation and reuse','Data and communication protection','Service availability',"
+     "'Configuration and change management','Audit records and status checks'];", 1),
+    # Figure zoom finds its figures by alt text.
+    ("'서빙엔진의 주요 구성요소와 요청·응답 경로':'Main serving engine components'};",
+     "'서빙엔진의 주요 구성요소와 요청·응답 경로':'Main serving engine components',"
+     "'Main components of the serving engine and the request and response paths':'Main serving engine components'};", 1),
+    # Phase 2: the check pages (06) and the lifecycle reference are English now. The reader finds table rows,
+    # headings and paragraphs by their wording; accept the pinned English wording (i18n/pinned.tsv) as well.
+    ("const labels=['점검 대상','점검 방법','판정 기준','보완 방법'];",
+     "const labels=['점검 대상','점검 방법','판정 기준','보완 방법','Check target','Check method','Verdict criteria','Remediation'];", 1),
+    ("&&node.querySelector(':scope > summary')?.textContent==='세부시험과 구현 근거');",
+     "&&['세부시험과 구현 근거','Detailed tests and implementation basis'].includes(node.querySelector(':scope > summary')?.textContent));", 1),
+    ("const rows=new Map([...table.tBodies[0].rows].map(row=>[row.cells[0].textContent.trim(),row.cells[1]]));",
+     "const rows=new Map([...table.tBodies[0].rows].map(row=>[({'Applies to':'적용 대상','Recommended settings and actions':'권장 설정·조치',"
+     "'Verdict criteria':'판정 기준','How to verify':'확인 방법','Records to keep':'남길 자료'})[row.cells[0].textContent.trim()]"
+     "||row.cells[0].textContent.trim(),row.cells[1]]));", 1),
+    ("['적용 대상',overview.target],", "['Applies to',overview.target],", 1),
+    ("const settings=readerCheckFolder('권장 설정·조치');", "const settings=readerCheckFolder('Recommended settings and actions');", 1),
+    ("const verdict=readerCheckFolder('판정 기준');", "const verdict=readerCheckFolder('Verdict criteria');", 1),
+    ("const extra=readerCheckFolder('세부시험과 구현 근거');", "const extra=readerCheckFolder('Detailed tests and implementation basis');", 1),
+    ("const trialHeadings=new Set(['시험 준비','시험에서 확인할 내용','시험 순서']);",
+     "const trialHeadings=new Set(['시험 준비','시험에서 확인할 내용','시험 순서','Test preparation','What the test verifies','Test steps']);", 1),
+    ("if(heading==='기능·환경별 시험'){", "if(heading==='기능·환경별 시험'||heading==='Tests by feature and environment'){", 1),
+    ("if(heading==='담당자와 시험 준비'||", "if(heading==='담당자와 시험 준비'||heading==='Owners and test preparation'||", 1),
+    ("if(heading==='요구의 근거와 구체화'||heading==='함께 확인할 보호 요구'||heading==='관련 보안 기준'){",
+     "if(heading==='요구의 근거와 구체화'||heading==='함께 확인할 보호 요구'||heading==='관련 보안 기준'"
+     "||heading==='Basis and details of the requirement'||heading==='Protection requirements to verify together'"
+     "||heading==='Related security standards'){", 1),
+    ("heading.startsWith('관련 근거:')", "/^(관련 근거:|Related basis:)/.test(heading)", 1),
+    ("if(heading==='따로 기록할 결과'||", "if(heading==='따로 기록할 결과'||heading==='Results to record separately'||", 1),
+    ("const destination=summary==='보존된 실행 결과'?evidence:trial;",
+     "const destination=(summary==='보존된 실행 결과'||summary==='Preserved run results')?evidence:trial;", 1),
+    ("node.textContent.trim().startsWith('점검 결과:')", "/^(점검 결과:|Check result:)/.test(node.textContent.trim())", 1),
+    ("node.textContent.trim().startsWith('부록 B · 코드 실행 제한')",
+     "/^(부록 B · 코드 실행 제한|Appendix B · Code execution restrictions)/.test(node.textContent.trim())", 1),
+    ("readerCheckBlock('남길 자료',...rows.get('남길 자료').childNodes)",
+     "readerCheckBlock('Records to keep',...rows.get('남길 자료').childNodes)", 1),
+    ("if(link.textContent.trim()!=='설정·실행 방법 펼쳐 보기')continue;",
+     "if(!['설정·실행 방법 펼쳐 보기','Show setup and run steps'].includes(link.textContent.trim()))continue;", 1),
+    ("if(heading.startsWith('관련 위협 시나리오')){", "if(/^(관련 위협 시나리오|Related threat scenarios)/.test(heading)){", 1),
+    # Engine and version profile: split document sections by their wording.
+    ("r.querySelector('th')?.textContent.trim()==='코드에서 확인한 차이'",
+     "['코드에서 확인한 차이','Differences confirmed in code'].includes(r.querySelector('th')?.textContent.trim())", 1),
+    ("[['코드에서 확인한 차이',f.source_finding],['수행 방법',f.procedure],",
+     "[['Differences confirmed in code',f.source_finding],['How to perform',f.procedure],", 1),
+    ("if(th.textContent.trim()==='수행 방법')th.textContent=", "if(['수행 방법','How to perform'].includes(th.textContent.trim()))th.textContent=", 1),
+    ("text.startsWith('실행 안내')", "/^(실행 안내|Run guide)/.test(text)", 1),
+    ("!/Docker|Compose|Kubernetes|TP·PP|TP · PP/.test(text)", "!/Docker|Compose|Kubernetes|TP·PP|TP · PP|TP, PP/.test(text)", 1),
+    ("/^vLLM 서비스의 환경 파일/.test(t)", "/^(vLLM 서비스의 환경 파일|In the vLLM service environment file)/.test(t)", 1),
+    ("/^SGLang은 \\/etc\\/serving\\//.test(t)",
+     "/^(SGLang은 \\/etc\\/serving\\/|For SGLang, set the following keys in \\/etc\\/serving\\/)/.test(t)", 1),
+    ("/^아래는 두 엔진|^허용 역할|^보완·복원|^설정·인증 근거/.test(t)",
+     "/^아래는 두 엔진|^허용 역할|^보완·복원|^설정·인증 근거|^Below is the minimal request|^First verify that permitted roles"
+     "|^Remediation and restoration\\.|^Configuration and authentication basis:/.test(t)", 1),
+    ("t.startsWith('실행과 기대 결과.')&&t.includes('SGLang')",
+     "/^(실행과 기대 결과\\.|Run and expected result\\.)/.test(t)&&t.includes('SGLang')", 1),
+    ("/^vLLM\\s+적용 자료/.test(t)", "/^vLLM\\s+(적용 자료|reference materials)/.test(t)", 1),
+    ("/^SGLang\\s+적용 자료/.test(t)", "/^SGLang\\s+(적용 자료|reference materials)/.test(t)", 1),
+    ("/^(vLLM|SGLang) 적용 자료|^다른 엔진과 버전/",
+     "/^(vLLM|SGLang) (적용 자료|reference materials)|^다른 엔진과 버전|^Applying to other engines and versions/", 1),
+    # Guide: stage 6 reuses stage 5 groups with recovery wording.
+    ("replaceAll('변경 영향과 시험 선정','Selecting checks by recovery target');",
+     "replaceAll('변경 영향과 시험 선정','Selecting checks by recovery target')"
+     ".replace(/^If you change /,'If you restore or reapply ').replaceAll('Change impact and test selection','Selecting checks by recovery target');", 1),
+    # Table cell labels shown on narrow screens.
+    ("'<tr><td data-label=\"담당자\">'", "'<tr><td data-label=\"Owner\">'", 2),
+    ("'</td><td data-label=\"수행할 일\">'", "'</td><td data-label=\"What to do\">'", 3),
+    ("'<tr><td data-label=\"업무\">'", "'<tr><td data-label=\"Task\">'", 1),
+    ("'</td><td data-label=\"남길 자료\">'", "'</td><td data-label=\"Records to keep\">'", 1),
+    # Highlighted phrases in check pages: the English wording of the same instructions.
+    (".join('|'));\n const walker", ".join('|')+'|[Ll]eave (?:[\\\\w-]+ ){0,6}?as (?:separately )?Unverified|[Rr]estrict new requests"
+     "|admission (?:[\\\\w-]+ ){0,3}?must remain restricted|[Aa]dmission limits must stay in place');\n const walker", 1),
 ]
 
 
@@ -124,14 +211,22 @@ def apply_code(suffix, table):
     return ''.join(out), stats
 
 
+INLINE = {'a', 'abbr', 'b', 'br', 'cite', 'code', 'dfn', 'em', 'i', 'kbd', 'mark', 'q', 's', 'samp', 'small', 'span',
+          'strong', 'sub', 'sup', 'time', 'u', 'var', 'wbr'}
+
+
 def skeleton(fragment):
-    """Markup without text and without translatable attribute values, for whole-page comparison."""
+    """Markup without text and without translatable attribute values, for whole-page comparison.
+
+    Block structure must match in order. English word order may move inline tags (code, a, strong) inside
+    a sentence, so inline tags only have to match as a multiset."""
     tags = re.findall(r'<(/?[a-zA-Z][\w-]*)([^>]*)>', fragment)
-    out = []
+    blocks, inline = [], []
     for name, attrs in tags:
         attrs = re.sub(r'\s(' + '|'.join(i18n.TRANSLATABLE_ATTRS) + r')\s*=\s*("[^"]*"|\'[^\']*\')', ' ', attrs)
-        out.append(name.lower() + ' ' + ' '.join(attrs.split()))
-    return out
+        item = name.lower() + ' ' + ' '.join(attrs.split())
+        (inline if name.lower().lstrip('/') in INLINE else blocks).append(item)
+    return blocks, sorted(inline)
 
 
 def main():
@@ -150,6 +245,10 @@ def main():
         html_en, missing = i18n.apply(page['html'], tm)
         if skeleton(html_en) != skeleton(page['html']):
             sys.exit(f'markup changed in {doc}')
+        for name in EN_FIGURES:
+            if not (SITE / 'assets' / 'en' / f'{name}.png').exists():
+                sys.exit(f'missing English figure assets/en/{name}.png')
+            html_en = html_en.replace(f'../assets/{name}.png', f'../assets/en/{name}.png')
         page['html'] = html_en
         page['text'] = i18n.strip_text(html_en)
         report['pages'][doc] = len(missing)

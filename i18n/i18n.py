@@ -145,6 +145,11 @@ def units(source):
             s, e = _trim(source, run[0].start, run[-1].end)
             if s < e and _has_hangul_text(source, s, e):
                 out.append((s, e, 'html'))
+            else:
+                # no text to translate, but inline elements (an img) may still carry alt/title
+                for item in run:
+                    if isinstance(item, _Node):
+                        attrs_deep(item)
             run.clear()
 
         for child in node.children:
@@ -154,6 +159,12 @@ def units(source):
             else:
                 run.append(child)
         flush()
+
+    def attrs_deep(node):
+        attr_units(node)
+        for child in node.children:
+            if isinstance(child, _Node):
+                attrs_deep(child)
 
     def walk(node):
         attr_units(node)
@@ -167,7 +178,11 @@ def units(source):
             s, e = _trim(source, node.inner_start, node.inner_end)
             if s < e and _has_hangul_text(source, s, e):
                 out.append((s, e, 'html'))
-            # attributes of inline descendants are inside the unit
+                # attributes of inline descendants are inside the unit
+            else:
+                for child in node.children:
+                    if isinstance(child, _Node):
+                        attrs_deep(child)
             return
         if node.tag not in BLOCK_LEVEL and node.tag != '#root':
             # inline element reached outside a text block: handled by run_units of its parent
@@ -259,7 +274,8 @@ def walk_strings(obj, path=()):
     """Yield (path, value) for prose strings inside a JSON value (identifier keys skipped)."""
     if isinstance(obj, dict):
         for k, v in obj.items():
-            if k in ID_KEYS:
+            # identifier keys hold names and links; a sentence under one (readerCheckOverview[*].target) is prose
+            if k in ID_KEYS and not (isinstance(v, str) and re.search(r'\s', v.strip())):
                 continue
             yield from walk_strings(v, path + (k,))
     elif isinstance(obj, list):
