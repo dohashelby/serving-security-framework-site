@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 SITE = HERE.parent
 sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
+import jslits  # noqa: E402
 
 SITE_URL = 'https://mg-princess.github.io/serving-security-framework-site/'
 TITLE_KO, TITLE_EN = 'LLM 서빙엔진 보안 프레임워크', 'LLM Serving Engine Security Framework'
@@ -64,16 +65,20 @@ STATIC = [
     ('content:"위협지도를 불러오는 중…"', 'content:"Loading the threat map…"', 1),
 ]
 
-# Documents and data translated so far (phases 1 and 2). Later phases add to these sets.
+# Documents and data that are translated (phases 1 to 3). A new document or data key joins these sets.
 SCOPE_PAGES = {'README.md', '01_프레임워크_소개.md', '02_서빙구조와_보안위협.md', '03_보안목표와_보호기준.md',
                '04_정책과_운영책임.md', '05_환경확인과_점검준비.md', '07_시험수행과_결과판정.md',
                '부록_D_평가양식과_사례.md', '부록_G_판본과_확인범위.md',
                # phase 2
-               '06_보안점검표와_보완방법.md', '참고자료/생명주기별_점검연결.md'}
+               '06_보안점검표와_보완방법.md', '참고자료/생명주기별_점검연결.md',
+               # phase 3
+               '부록_B_위협과_시나리오.md', '부록_C_정책과_점검근거.md', '부록_F_외부기준과_선행연구.md'}
 SCOPE_DATA = {'readerLifecycle', 'readerLifecycleVerification', 'readerCheckOverview',
               # phase 2
               'readerGuideWorkflows', 'readerCommonReferences', 'readerGuideFieldRoles', 'readerPracticalFields',
-              'readerPracticalEngineBasics', 'readerPracticalNotesData', 'readerProfileFindings'}
+              'readerPracticalEngineBasics', 'readerPracticalNotesData', 'readerProfileFindings',
+              # phase 3
+              'SCENARIO_TAGS', 'scenario-inline-tags'}
 
 # Figures redrawn in English (assets/en/<same name>.png) for the translated documents.
 EN_FIGURES = ['35d0846a7c75a72526e4867a', '4e03205531f3f03c20a686f7', 'd75fb66407df8eff93241ea9',
@@ -105,6 +110,27 @@ CODE_PATCHES = [
      "const chapter6Names=['Authentication and access control','Model and software integrity','Input validation and execution safety',"
      "'Execution state isolation and reuse','Data and communication protection','Service availability',"
      "'Configuration and change management','Audit records and status checks'];", 1),
+    # Phase 3: scenario cards (Appendix A) are organized by their paragraph labels. Normalize English labels to the
+    # Korean keys the code compares, and show the label as written.
+    ("const label=p=>p.querySelector(':scope > strong')?.textContent.trim().replace(/[:：]$/,'')||'';",
+     "const rawLabel=p=>p.querySelector(':scope > strong')?.textContent.trim().replace(/[:：]$/,'')||'';"
+     "const scenarioKo={'Actor and initial privileges':'주체·처음 가진 권한','Preconditions':'성립 조건','How it happens':'발생 과정',"
+     "'Attack or failure situation':'공격·실패 상황','Where to protect':'방어 위치','Protective measures':'보호 조치',"
+     "'Scope and conditions':'적용 범위와 조건','Normal behavior to verify':'확인할 정상 동작','Mechanism and situation':'발생 원리·상황',"
+     "'Related protection areas':'관련 보호 분야','Protection requirements':'보호 요구','Implementation and review status':'구현·검토 현황',"
+     "'Check and verdict criteria':'점검·판정 기준','Related checks':'관련 점검','Why it is classified this way':'해당 유형으로 분류한 이유',"
+     "'Category':'분류','Threat type':'위협 유형','Reason for the STRIDE classification':'STRIDE 분류 이유',"
+     "'When this classification applies':'해당 분류가 적용되는 조건','Actor':'주체',"
+     "'Related basis and what the test verifies':'관련 근거와 시험에서 확인할 내용',"
+     "'Violated protection conditions and impact':'위반되는 보호 조건과 영향'};"
+     "const label=p=>{const t=rawLabel(p);return scenarioKo[t]||t;};", 1),
+    ("th.textContent=name||label(p);", "th.textContent=name||rawLabel(p);", 1),
+    ("row(execution,implementation,'구현·검토 현황')", "row(execution,implementation,'Implementation and review status')", 1),
+    ("key==='발생 원리·상황'?'Attack or failure mechanism':key)", "key==='발생 원리·상황'?'Attack or failure mechanism':rawLabel(p))", 1),
+    ("'해당 분류가 적용되는 조건':'STRIDE applicability conditions'}[key]||key)",
+     "'해당 분류가 적용되는 조건':'STRIDE applicability conditions'}[key]||rawLabel(p))", 1),
+    ("'위반되는 보호 조건과 영향':'Violated protection condition and impact'}[key]||key||'Details')",
+     "'위반되는 보호 조건과 영향':'Violated protection condition and impact'}[key]||rawLabel(p)||'Details')", 1),
     # Figure zoom finds its figures by alt text.
     ("'서빙엔진의 주요 구성요소와 요청·응답 경로':'Main serving engine components'};",
      "'서빙엔진의 주요 구성요소와 요청·응답 경로':'Main serving engine components',"
@@ -176,6 +202,149 @@ CODE_PATCHES = [
     (".join('|'));\n const walker", ".join('|')+'|[Ll]eave (?:[\\\\w-]+ ){0,6}?as (?:separately )?Unverified|[Rr]estrict new requests"
      "|admission (?:[\\\\w-]+ ){0,3}?must remain restricted|[Aa]dmission limits must stay in place');\n const walker", 1),
 ]
+
+
+# The threat map page (ko/위협지도_탐색.html): head text, markup, its data JSON, the scenario card fronts in its
+# code, and UI text inside its code (code.map.en.json, by exact segment).
+MAP_FILE = '위협지도_탐색.html'
+MAP_DESC_KO = '서빙 구조에서 보호 자산·공격자·위협 시나리오와 관련 점검을 찾아볼 수 있다.'
+MAP_DESC_EN = 'Explore the protected assets, attackers, threat scenarios and related checks in the serving architecture.'
+MAP_HEAD = [
+    ('<html lang="ko">', '<html lang="en">', 1),
+    ('<title>서빙엔진 위협 탐색</title>', '<title>Serving engine threat explorer</title>', 1),
+    (f'content="{MAP_DESC_KO}"', f'content="{MAP_DESC_EN}"', 2),
+    ('<meta property="og:locale" content="ko_KR">', '<meta property="og:locale" content="en_US">', 1),
+    ('<meta property="og:title" content="서빙엔진 위협 탐색">', '<meta property="og:title" content="Serving engine threat explorer">', 1),
+    ('/ko/%EC%9C%84%ED%98%91%EC%A7%80%EB%8F%84_%ED%83%90%EC%83%89.html"',
+     '/en/%EC%9C%84%ED%98%91%EC%A7%80%EB%8F%84_%ED%83%90%EC%83%89.html"', 1),
+    ('/assets/og-card.png"', '/assets/og-card-en.png"', 1),
+    ('<meta property="og:image:alt" content="LLM 서빙엔진 보안 프레임워크">',
+     f'<meta property="og:image:alt" content="{TITLE_EN}">', 1),
+]
+# The map's view switch names whole views; elsewhere these words name one item.
+MAP_MARKUP_TM = {'보호 자산': 'Protected assets', '신뢰 경계': 'Trust boundaries'}
+MAP_FIGURES = ['dfd-overview', 'dfd-models', 'dfd-requests', 'dfd-operations', '35d0846a7c75a72526e4867a']
+CARD_FRONT = 'const scenarioCardFront='
+# Layout for longer English names. Component names are about twice as wide as in Korean, so they ran past
+# their zone boxes and the left edge of the attacker view. Names longer than 16 characters break into two
+# balanced lines, the selection ring grows to fit, and text placed under a name (asset ids in the checklist
+# overview, the caller label in the attacker view) moves down by the extra line.
+MAP_LAYOUT = [
+    ("(()=>{'use strict';\n",
+     "(()=>{'use strict';\nconst labelLines=s=>{if(s.length<=16)return [s];const w=s.split(' ');let best=null;"
+     "for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),m=Math.max(a.length,b.length);"
+     "if(!best||m<best[0])best=[m,a,b];}return best?[best[1],best[2]]:[s];};\n", 1),
+    ('<rect class="selection-ring" x="${cx-94}" y="${y-10}" width="188" height="${n.name_y-y+23}" rx="12"/>',
+     '<rect class="selection-ring" x="${cx-100}" y="${y-10}" width="200" '
+     'height="${n.name_y-y+23+(labelLines(n.label).length-1)*22}" rx="12"/>', 1),
+    ('<text class="component-label" x="${cx}" y="${n.name_y}" text-anchor="middle">${esc(n.label)}</text>',
+     '<text class="component-label" x="${cx}" y="${n.name_y}" text-anchor="middle">'
+     '${labelLines(n.label).map((l,i)=>`<tspan x="${cx}"${i?\' dy="1.1em"\':\'\'}>${esc(l)}</tspan>`).join(\'\')}</text>', 1),
+    # text placed under a component name moves down by the extra line
+    ('y="${caller.name_y+36}"', 'y="${caller.name_y+36+(labelLines(caller.label).length-1)*22}"', 1),
+    ("label.setAttribute('y',n.name_y+30);",
+     "label.setAttribute('y',n.name_y+30+(labelLines(n.label).length-1)*22);", 1),
+]
+# Zones grow so the moved asset ids stay inside them: (extra height, how far the zone name moves down).
+# The "Observability and retention" name sits at the bottom of its zone, so it moves below the ids.
+MAP_ZONE_GROW = {'organization': (22, 0), 'engine': (14, 0), 'observe': (36, 36)}
+
+
+def enc_lt(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+
+
+def shape(obj):
+    """Keys and list lengths of a JSON value, to check that translation kept its structure."""
+    if isinstance(obj, dict):
+        return {k: shape(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [shape(v) for v in obj]
+    return type(obj).__name__
+
+
+def build_map(tm, seg_table):
+    src = (SITE / 'ko' / MAP_FILE).read_text(encoding='utf-8')
+    page = apply_static(src, MAP_HEAD)
+    stats = {'missing': 0, 'segments': 0, 'segments_missing': 0}
+
+    tag = '<script type="application/json" id="data">'
+    d0 = page.find(tag)
+    d1 = page.find('</script>', d0)
+    data = json.loads(page[d0 + len(tag):d1])
+    before = shape(data)
+    for path, text in list(i18n.walk_strings(data)):
+        new, missing = i18n.translate_string(text, tm)
+        stats['missing'] += len(missing)
+        if new != text:
+            i18n.set_path(data, path, new)
+    if shape(data) != before:
+        sys.exit('threat map data changed shape')
+    grown = 0
+    for group in data['interactive_graph']['groups']:
+        if group['id'] in MAP_ZONE_GROW:
+            extra, label_down = MAP_ZONE_GROW[group['id']]
+            group['height'] += extra
+            group['label_y'] += label_down
+            grown += 1
+    if grown != len(MAP_ZONE_GROW):
+        sys.exit('threat map zone to resize not found')
+    page = page[:d0 + len(tag)] + enc_lt(data) + page[d1:]
+
+    # markup outside script and style blocks (the same masking the units were extracted with)
+    b0 = page.find('<body')
+    hidden = []
+
+    def hide(m):
+        hidden.append(m.group(0))
+        return '<' + m.group(1) + '></' + m.group(1) + '>'
+    body = re.sub(r'<(script|style)\b[^>]*>.*?</\1>', hide, page[b0:], flags=re.S)
+    body_en, missing = i18n.apply(body, {**tm, **MAP_MARKUP_TM})
+    stats['missing'] += len(missing)
+    if skeleton(body_en) != skeleton(body):
+        sys.exit('threat map markup changed')
+    restore = iter(hidden)
+    body_en = re.sub(r'<(script|style)></\1>', lambda m: next(restore), body_en)
+    page = page[:b0] + body_en
+
+    # code: the scenario card fronts are JSON; other Korean text is replaced segment by segment, in every block
+    for cs, ce in reversed([b for b in jslits.script_blocks(page)]):
+        code = page[cs:ce]
+        f0 = f1 = -1
+        edits = []
+        if CARD_FRONT in code:
+            f0 = code.find(CARD_FRONT) + len(CARD_FRONT)
+            f1 = code.find('};', f0) + 1
+            front = json.loads(code[f0:f1])
+            for key, html in front.items():
+                new, missing = i18n.apply(html, tm)
+                stats['missing'] += len(missing)
+                front[key] = new
+            edits.append((f0, f1, enc_lt(front)))
+        for a, b, lit in jslits.literals(code):
+            if f0 <= a < f1:
+                continue
+            for x, y in jslits.text_ranges(code, a, b):
+                raw = code[x:y]
+                if not i18n.HANGUL.search(raw):
+                    continue
+                if raw in seg_table:
+                    edits.append((x, y, seg_table[raw]))
+                    stats['segments'] += 1
+                else:
+                    stats['segments_missing'] += 1
+        edits.sort(key=lambda t: t[0], reverse=True)
+        for x, y, new in edits:
+            code = code[:x] + new + code[y:]
+        page = page[:cs] + code + page[ce:]
+
+    page = apply_static(page, MAP_LAYOUT)
+
+    for name in MAP_FIGURES:
+        if not (SITE / 'assets' / 'en' / f'{name}.png').exists():
+            sys.exit(f'missing English figure assets/en/{name}.png')
+        page = page.replace(f'../assets/{name}.png', f'../assets/en/{name}.png')
+    return page, stats
 
 
 def apply_static(text, table):
@@ -286,9 +455,18 @@ def main():
     out_dir = SITE / 'en'
     out_dir.mkdir(exist_ok=True)
     (out_dir / 'index.html').write_text(page_en, encoding='utf-8')
-    # The threat map is not translated yet: same file as ko/ (it already points at ../assets).
-    (out_dir / '위협지도_탐색.html').write_text((SITE / 'ko' / '위협지도_탐색.html').read_text(encoding='utf-8'),
-                                            encoding='utf-8')
+    seg_path = HERE / 'code.map.en.json'
+    seg_table = {r['seg']: r['en'] for r in json.loads(seg_path.read_text(encoding='utf-8'))} if seg_path.exists() else {}
+    map_en, map_stats = build_map(tm, seg_table)
+    for i, (s, e) in enumerate(script_spans(map_en)):
+        r = subprocess.run(['node', '-e', 'new Function(require("fs").readFileSync(0,"utf8"))'], input=map_en[s:e],
+                           text=True, capture_output=True)
+        if r.returncode and 'application/json' not in map_en[max(0, s - 60):s]:
+            sys.exit(f'threat map script block {i} does not parse after translation: {r.stderr[:300]}')
+    (out_dir / MAP_FILE).write_text(map_en, encoding='utf-8')
+    print(f"en/{MAP_FILE} written: units still Korean {map_stats['missing']}, code segments replaced "
+          f"{map_stats['segments']}, not translated {map_stats['segments_missing']}, "
+          f"Hangul left in file {len(i18n.HANGUL.findall(map_en)):,}")
     left = len(i18n.HANGUL.findall(page_en))
     print(f"en/index.html written: {len(page_en.encode())/1e6:.1f} MB, code literals replaced {stats['applied']}, "
           f"document units still Korean {report['missing_units']}, Hangul left in file {left:,}")

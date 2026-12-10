@@ -15,7 +15,7 @@ from html.parser import HTMLParser
 
 HANGUL = re.compile(r'[가-힣]')
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
-CONTAINERS = {'div', 'section', 'article', 'aside', 'header', 'footer', 'main', 'nav', 'ul', 'ol', 'dl', 'table',
+CONTAINERS = {'body', 'dialog', 'div', 'section', 'article', 'aside', 'header', 'footer', 'main', 'nav', 'ul', 'ol', 'dl', 'table',
               'thead', 'tbody', 'tfoot', 'tr', 'details', 'figure', 'form', 'fieldset', 'select', 'colgroup', 'svg'}
 TEXT_BLOCKS = {'p', 'li', 'td', 'th', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'dt', 'dd', 'summary', 'figcaption',
                'caption', 'blockquote', 'legend', 'label', 'button', 'option', 'pre'}
@@ -266,7 +266,7 @@ ID_KEYS = {'doc', 'anchor', 'id', 'view', 'file', 'href', 'url', 'icon', 'key', 
 
 
 def looks_like_id(value):
-    return bool(re.fullmatch(r'[\w.\-/#]+\.(?:md|json|html|xlsx|zip|png|svg)(?:#[\w.\-]+)?', value)) or \
+    return bool(re.fullmatch(r'[\w.\-/#]+\.(?:md|json|html|xlsx|zip|png|svg|pdf)(?:#[\w.\-]+)?', value)) or \
         bool(re.fullmatch(r'[\w\-.]+', value) and not re.search(r'\s', value) and '-' in value and HANGUL.search(value) and len(value) > 20)
 
 
@@ -274,8 +274,9 @@ def walk_strings(obj, path=()):
     """Yield (path, value) for prose strings inside a JSON value (identifier keys skipped)."""
     if isinstance(obj, dict):
         for k, v in obj.items():
-            # identifier keys hold names and links; a sentence under one (readerCheckOverview[*].target) is prose
-            if k in ID_KEYS and not (isinstance(v, str) and re.search(r'\s', v.strip())):
+            # identifier keys hold names and links; a sentence under one (readerCheckOverview[*].target) is prose,
+            # and an object under one (a "source" record) is walked like any other
+            if k in ID_KEYS and isinstance(v, str) and not re.search(r'\s', v.strip()):
                 continue
             yield from walk_strings(v, path + (k,))
     elif isinstance(obj, list):

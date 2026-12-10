@@ -25,6 +25,8 @@ for src_file in sorted((work / 'in').glob('*.json')):
         continue
     src = json.loads(src_file.read_text(encoding='utf-8'))
     out = {row['i']: row for row in json.loads(out_file.read_text(encoding='utf-8'))}
+    if src_file.stem == 'MAPCODE':
+        continue  # code segments of the threat map: see code.map.en.json
     if src_file.stem == 'CODE':
         for row in src:
             res = out.get(row['i'])

@@ -69,7 +69,66 @@ RULES = [
     ('기준 배포', [(r'\breference deployment\b', 'baseline deployment')]),
     ('평가 방법의 적용 사례', [(r'worked example of the evaluation method', 'worked example of the assessment method')]),
     ('실행 최소 권한', [(r'Least privilege at runtime', 'Least privilege for execution')]),
+    # phase 3: appendices and the threat map
+    ('OWASP 대응 근거', [(r'Basis for the OWASP mapping', 'OWASP mapping basis')]),
+    ('통합본', [(r'consolidated (?:review|draft|reference document|reference)\b', 'consolidated document')]),
+    ('기업별 기준값', [(r'organization-specific (?:thresholds?|threshold values|criteria|baseline values)\b',
+                    'organization-specific reference values')]),
+    ('실행 전 준비', [(r'Pre-run preparation|\bBefore running(?=:)', 'Preparation before running')]),
+    ('False 무시 RCE 보고', [(r'RCE reported \(False ignored\)', 'RCE reported despite trust_remote_code=False')]),
+    ('자체-0', [(r'\bInternal-0', 'In-house-0')]),
+    ('고시 별표 7', [(r'Public [Nn]otice,? Annex 7|Notice, Annex 7', 'Notice Annex 7')]),
+    ('접점:', [(r'\bTouchpoints?:', 'Interface:')]),
+    ('영향 별도 확인', [(r'Impact verified separately|Impact: check separately', 'Impact checked separately')]),
+    ('조건부 연결', [(r'Conditional link\b', 'Conditional mapping')]),
 ]
+
+# Short labels that fill a whole element (<span>, <th>, <summary>…) and recur across the appendices.
+LEAF = re.compile(r'<(span|strong|b|em|a|summary|th|td|code|small|li|h[1-6]|dt|dd|caption|button|label)\b([^>]*)>([^<]+)</\1>')
+LEAF_LABELS = {
+    '원문': 'Original text',
+    '접점:': 'Interface:',
+    '조건부 연결 · 아래 상세 분류의 적용 조건 참조':
+        'Conditional mapping · see the applicability conditions in the detailed classification below',
+    '도출 당시 근거·사례와 하위시험 기록(GitHub)': 'Basis, cases and sub-test records from the time of derivation (GitHub)',
+    '영향 별도 확인': 'Impact checked separately',
+    '시나리오의 원인 분류 · 원인별 적용 조건 참조':
+        'Cause classification for the scenario · see the applicability conditions for each cause',
+    '이어지는 경로:': 'Follow-on path:',
+    '시험에 반영할 교훈:': 'Lessons for testing:',
+    '실행 기반': 'Runtime infrastructure',
+}
+LEAF_PATTERNS = [
+    (re.compile(r'^(F\d+) 적용 근거$'), lambda m: f'{m.group(1)} applicability basis'),
+    (re.compile(r'^고시 별표 7 PDF (\d+)쪽$'), lambda m: f'Notice Annex 7, PDF p. {m.group(1)}'),
+]
+
+
+def leaf_label(ko_text):
+    ko_text = ko_text.strip()
+    if ko_text in LEAF_LABELS:
+        return LEAF_LABELS[ko_text]
+    for pat, fn in LEAF_PATTERNS:
+        m = pat.match(ko_text)
+        if m:
+            return fn(m)
+    return None
+
+
+def leaf_labels(ko, en):
+    """Pair leaf elements in order (same tags and attributes) and give known labels their one wording."""
+    ko_leaves, en_leaves = list(LEAF.finditer(ko)), list(LEAF.finditer(en))
+    if [m.group(1, 2) for m in ko_leaves] != [m.group(1, 2) for m in en_leaves]:
+        return en
+    out, last = [], 0
+    for mk, me in zip(ko_leaves, en_leaves):
+        label = leaf_label(mk.group(3))
+        if label:
+            out.append(en[last:me.start(3)])
+            out.append(label)
+            last = me.end(3)
+    out.append(en[last:])
+    return ''.join(out)
 
 
 def requirement_names(units):
@@ -93,17 +152,39 @@ def link_labels(ko, en, names):
     return en
 
 
+TAGS = json.loads((Path(__file__).parent / 'tags.en.json').read_text(encoding='utf-8'))
+TAG_SPAN = re.compile(r'(<span class="threat-tag[^"]*">)([^<]+)(</span>)')
+
+
+def scenario_tags(ko, en):
+    """Threat-tag spans read the same everywhere: pair the spans in order and use tags.en.json."""
+    ko_tags = [m.group(2).strip() for m in TAG_SPAN.finditer(ko)]
+    en_spans = list(TAG_SPAN.finditer(en))
+    if not ko_tags or len(ko_tags) != len(en_spans):
+        return en
+    out, last = [], 0
+    for kt, m in zip(ko_tags, en_spans):
+        out.append(en[last:m.start(2)])
+        out.append(TAGS.get(kt, m.group(2)))
+        last = m.end(2)
+    out.append(en[last:])
+    return ''.join(out)
+
+
 def main():
     work = Path(sys.argv[1])
-    batches = sorted((work / 'in').glob('P*.json'))
+    batches = [p for p in sorted((work / 'in').glob('*.json')) if p.stem not in ('CODE', 'MAPCODE')]
     data = []
     for p in batches:
         out_p = work / 'out' / (p.stem + '.en.json')
         src = json.loads(p.read_text(encoding='utf-8'))
         out = json.loads(out_p.read_text(encoding='utf-8'))
         data.append((p, out_p, src, out))
-    names = requirement_names([(r['i'], r['ko'], o['en']) for _, _, src, out in data
-                               for r, o in zip(src, out)])
+    tm_path = Path(__file__).parent / 'tm.en.json'
+    tm = json.loads(tm_path.read_text(encoding='utf-8')) if tm_path.exists() else {}
+    names = requirement_names([(None, k, v) for k, v in tm.items()])
+    names.update(requirement_names([(r['i'], r['ko'], o['en']) for _, _, src, out in data
+                                    for r, o in zip(src, out)]))
     changed = 0
     for p, out_p, src, out in data:
         en_by = {o['i']: o for o in out}
@@ -117,6 +198,10 @@ def main():
                         en = re.sub(pat, rep, en)
             if r['kind'] == 'html':
                 en = link_labels(r['ko'], en, names)
+                en = scenario_tags(r['ko'], en)
+                en = leaf_labels(r['ko'], en)
+            elif r['kind'] == 'text' and leaf_label(r['ko']):
+                en = leaf_label(r['ko'])
             if en != o['en']:
                 problems = i18n.check_unit(r['ko'], en, r['kind'])
                 if problems:

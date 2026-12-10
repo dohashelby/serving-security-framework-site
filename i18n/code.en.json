@@ -1697,7 +1697,7 @@
 {
 "lit": "'실행 주체·접점·세부 조건'",
 "action": "translate",
-"en": "'Actor, touchpoint and detailed conditions'"
+"en": "'Actor, interface and detailed conditions'"
 },
 {
 "lit": "'실행과 기대 결과.'",
@@ -1767,7 +1767,7 @@
 {
 "lit": "'영향 별도 확인'",
 "action": "translate",
-"en": "'Impact: check separately'"
+"en": "'Impact checked separately'"
 },
 {
 "lit": "'예외가 만료된 경우'",

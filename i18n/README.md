@@ -62,12 +62,19 @@ Phase 2 is done:
 
 All page titles are also translated, so the sidebar reads in one language.
 
-Still in Korean:
-- phase 3: Appendices A, B and D, and the threat map. Pages in this group show a notice.
-- the scenario titles, cards and tags that check pages take from Appendix B. These are part of
-  phase 3.
+Phase 3 is done:
+- Appendices A, B and D (`부록_B_위협과_시나리오.md`, `부록_C_정책과_점검근거.md`,
+  `부록_F_외부기준과_선행연구.md`)
+- the scenario titles, cards and tags that check pages take from Appendix A (`SCENARIO_TAGS`,
+  `scenario-inline-tags`)
+- the threat map page: its markup, data, scenario cards and the text inside its code (see below)
 
-To add a phase:
+The whole site is now in English. Korean stays only where it is meant to:
+- file names and document keys, in links, ids and the record file names shown in tooltips
+- the Korean names of laws and guidelines, in parentheses after the English name
+- values that tools write in Korean, such as `profile_status: "계획값"`
+
+To add or change content:
 1. Add the documents and data keys to `SCOPE_PAGES` and `SCOPE_DATA` in `build_en.py`.
 2. Extract their units with `i18n.units()` / `i18n.walk_strings()`.
 3. Translate the units by hand and check them with `check_batch.py`.
@@ -90,7 +97,39 @@ and `data-check-id`). Block structure must match in order. Inline tags only have
 multiset, because English word order can move them within a sentence. Ignore
 `mark.reader-marker`; the highlighted phrases differ between languages.
 
-At the end of phase 2, all 149 routes matched.
+At the end of phase 3, all 149 routes matched. Render with the browser tab in front and wait at least
+about 700 ms per route. A tab in the background draws some decorations late and gives false differences.
+
+The threat map runs in a sandboxed frame, so the page around it cannot read it. To compare the two
+languages, serve a test page from a folder that links `ko/`, `en/` and `assets/`. Frame both maps without
+a sandbox and send both the same `{type: 'bbls-explorer:route', hash}` messages. Start both frames fresh,
+because the map remembers the last state of each view. At the end of phase 3, 480 map states matched:
+- 317 routes: every component, flow, scenario, checklist and view item
+- 163 clicks
+The two-line names (`tspan`) are the one intended difference.
+
+## The threat map page
+
+`ko/위협지도_탐색.html` is a separate page. `build_map()` in `build_en.py` makes the English page from
+it:
+- Head text is replaced by fixed strings (`MAP_HEAD`).
+- Markup outside scripts and styles is translated by unit. `MAP_MARKUP_TM` overrides a few words for
+  the view switch.
+- The data JSON (`<script id="data">`) is translated string by string and written back in the same
+  format. The build checks that its keys and list lengths did not change.
+- The scenario card fronts in the code (`const scenarioCardFront={…}`) are JSON too and are
+  translated by unit.
+- Other Korean text inside the code is replaced by segment, using `code.map.en.json`. A segment is
+  the text of a string or template literal between `${…}` expressions. `jslits.py` finds them, and
+  `check_segments.py` checks the translations.
+- Figures point to `assets/en/`.
+- English component names are about twice as wide as the Korean ones. `MAP_LAYOUT` breaks names longer
+  than 16 characters into two lines. It also moves text that sits under a name down by one line.
+  `MAP_ZONE_GROW` makes the "Observability and retention" zone taller to keep its name clear. Without these
+  changes, names ran past their zone boxes and were cut off at the left edge of the attacker view.
+
+`tags.en.json` holds the English for scenario tags (results, routes, CWE and OWASP names). The tag
+data uses it, and `harmonize.py` uses it to make threat-tag spans in documents match.
 
 ## Building
 
