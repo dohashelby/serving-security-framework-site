@@ -599,7 +599,6 @@ body.threat-mode #where,body.threat-mode #content,body.threat-mode #paging{max-w
    reader output, so nothing on screen moves when it is restyled (no layout shift). */
 body:not(.ui-ready) #content{position:relative;min-height:60vh}
 body:not(.ui-ready) #content>*{display:none!important}
-#where:has(+#content[data-reader-key="#view=framework"]){display:none}
 html body:not(.ui-ready) #layout #copyright,html body:not(.ui-ready) #layout #paging{display:none!important}
 body:not(.ui-ready) #content::before{content:"";display:block;width:min(360px,70%);height:34px;margin:6px 0 26px;border-radius:8px;background:linear-gradient(90deg,var(--ui-surface-2) 25%,#F8FAFD 50%,var(--ui-surface-2) 75%) 0 0/200% 100%;animation:ui-shimmer 1.3s linear infinite}
 body:not(.ui-ready) #content::after{content:"";display:block;height:200px;border-radius:12px;background:linear-gradient(var(--ui-surface-2),var(--ui-surface-2)) 0 0/100% 14px no-repeat,linear-gradient(var(--ui-surface-2),var(--ui-surface-2)) 0 34px/92% 14px no-repeat,linear-gradient(var(--ui-surface-2),var(--ui-surface-2)) 0 68px/97% 14px no-repeat,linear-gradient(var(--ui-surface-2),var(--ui-surface-2)) 0 102px/64% 14px no-repeat,linear-gradient(var(--ui-surface-2),var(--ui-surface-2)) 0 160px/88% 14px no-repeat;opacity:.9}
@@ -1657,7 +1656,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#content a[href]
  if(source){e.preventDefault();const id=source.doc===readerFiles.six&&(readerChecks.has(source.at)?source.at:readerCheckAnchors.get(source.at));if(id)readerOpenInlineCheck(a,id);else readerOpenInline(a,source);}
 });
 // Replace the former search listener while keeping the document download handler.
-const oldSearch=document.querySelector('#search'),readerSearch=oldSearch.cloneNode(true);oldSearch.replaceWith(readerSearch);readerSearch.placeholder='프레임워크·생애주기 점검 검색';
+const oldSearch=document.querySelector('#search'),readerSearch=oldSearch.cloneNode(true);oldSearch.replaceWith(readerSearch);readerSearch.placeholder='프레임워크·점검 검색';
 let readerSearchIndex=null,readerSearchTimer;
 function readerBuildSearchIndex(){
  if(readerSearchIndex)return readerSearchIndex;
@@ -2654,7 +2653,7 @@ body.threat-mode .ui-to-top{display:none}
   :where(#content) details{padding:0 14px}
   .ui-to-top{width:42px;height:42px}
 }
-@media print{.ui-to-top,.ui-toast,.skip-link,.ui-anchor,.ui-nav-backdrop,.ui-nav-head,.ui-verdict-actions,.ui-footer-meta,.ui-crumb,#tools,.lifecycle-verdict-clear,.figure-viewer{display:none!important}#content .figure-zoom::after{display:none}#content :is(h2,h3,h4){break-after:avoid}#content :is(tr,img,figure,pre,blockquote,.lifecycle-question,.ui-verdict-panel){break-inside:avoid}.ui-hero{color:#000;background:none;box-shadow:none;border:1px solid #999}#content .ui-hero h1,#content .ui-hero h2,#content .ui-hero p{color:#000}#content pre{background:#fff;color:#000;border-color:#999}#content a[href^="http"]::after{display:none}}
+@media print{.ui-to-top,.ui-toast,.skip-link,.ui-anchor,.ui-nav-backdrop,.ui-nav-head,.ui-verdict-actions,.ui-footer-meta,.ui-crumb,#tools,.lifecycle-verdict-clear,.figure-viewer{display:none!important}#content .figure-zoom::after{display:none}#content :is(h2,h3,h4){break-after:avoid}#content :is(img,figure,.ui-verdict-panel){break-inside:avoid}#content :is(details,.lifecycle-question,tr,pre,blockquote){break-inside:auto}.ui-hero{color:#000;background:none;box-shadow:none;border:1px solid #999}#content .ui-hero h1,#content .ui-hero h2,#content .ui-hero p{color:#000}#content pre{background:#fff;color:#000;border-color:#999}#content a[href^="http"]::after{display:none}}
 #content:focus,#content h1:focus{outline:none}
 body.ui-is-landing #where{display:none}
 @media (hover:none){.ui-search kbd{display:none}}
@@ -2670,7 +2669,7 @@ html body #layout #content .figure-zoom:focus-visible{outline:3px solid var(--ui
 html body #layout #content .figure-zoom-hint{display:none}
 .figure-viewer{border-radius:14px!important}
 /* Small inline links get a taller hit area without changing the line box (WCAG 2.5.8) */
-:where(#content :is(p,li,dd,td,th,figcaption))>a{padding-block:.2em}
+:where(#content :is(p:not(.check-map-actions),li,td,th,figcaption))>a{padding-block:.2em}
 #content .deployment-options input[type=checkbox]{width:18px;height:18px;margin:0 2px 0 0;accent-color:var(--ui-navy);vertical-align:-3px}
 /* Programmatic focus after a route change: visible only for keyboard users */
 #content :is(h1,h2,h3,h4,h5,summary)[tabindex="-1"]:focus{outline:none}
@@ -2717,7 +2716,7 @@ html body #layout #content #lifecycle-stages+.reader-entry-links>li>a .ui-stage-
 #copyright .ui-footer-meta a{color:var(--ui-link);font-weight:600;text-decoration:underline;text-decoration-color:var(--ui-link-line,rgba(29,76,168,.35));text-underline-offset:.24em}
 #copyright .ui-footer-meta a:hover{color:var(--ui-navy);text-decoration-color:currentColor}
 /* Without JavaScript */
-.ui-noscript{max-width:640px;margin:48px auto;padding:20px 22px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-surface);color:var(--ui-ink-2);font-size:15px}
+.ui-noscript{box-sizing:border-box;width:min(640px,calc(100% - 32px));margin:48px auto;padding:20px 22px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-surface);color:var(--ui-ink-2);font-size:15px}
 .ui-noscript strong{display:block;margin-bottom:6px;color:var(--ui-navy);font-size:17px}
 .ui-noscript p{margin:0}
 </style>
@@ -2799,17 +2798,22 @@ html body #layout #content #lifecycle-stages+.reader-entry-links>li>a .ui-stage-
  /* Focus follows link navigation: the new page's heading, or the linked section, takes focus.
     Hash changes made by controls (engine/version pickers) leave focus where it is. */
  let linkNavAt=-Infinity;
+ // Bubble phase on window: runs after the reader's handlers, so links it cancels (inline panels,
+ // downloads) are skipped. Links whose click it stops still get focus once their view is replaced.
  addEventListener('click',e=>{
   const a=e.target.closest?.('a[href]');
   if(!a||e.defaultPrevented||a.classList.contains('skip-link')||a.target)return;
   if((a.getAttribute('href')||'').startsWith('#'))linkNavAt=performance.now();
- },true);
+ });
  const headingSel='h1,h2,h3,h4,h5,h6';
  function routeTarget(){
-  const raw=location.hash.slice(1);let id='';
-  try{id=new URLSearchParams(raw).get('anchor')||(raw&&!raw.includes('=')?decodeURIComponent(raw):'');}catch{}
+  // The reader's resolved route: it rewrites legacy and renamed anchors before scrolling.
+  let id='';try{id=readerQuery().get('anchor')||'';}catch{}
+  const raw=location.hash.slice(1);
+  if(!id&&raw&&!raw.includes('='))try{id=decodeURIComponent(raw);}catch{}
   let el=id?d.getElementById(id):null;
   if(el&&!content.contains(el))el=null;
+  if(id&&!el)el=[...content.querySelectorAll('[data-source-id]')].find(n=>n.dataset.sourceId===id)||null;
   if(el&&!el.textContent.trim()){
    // Empty anchors (<a id>) mark the position just before the section they label.
    let base=el;while(base.parentElement&&base.parentElement!==content&&!base.parentElement.textContent.trim())base=base.parentElement;
@@ -2826,10 +2830,10 @@ html body #layout #content #lifecycle-stages+.reader-entry-links>li>a .ui-stage-
   el.focus({preventScroll:true});
  }
  addEventListener('hashchange',()=>{
-  if(performance.now()-linkNavAt>1500)return;
-  linkNavAt=-Infinity;
-  // The reader renders synchronously in its own hashchange listener (registered first).
-  setTimeout(focusRoute,0);
+  const viaLink=performance.now()-linkNavAt<=1500;linkNavAt=-Infinity;
+  // The reader renders synchronously in its own hashchange listener (registered first). Back/forward
+  // and threat-map requests remove the focused node with the old view: recover focus then too.
+  setTimeout(()=>{const a=d.activeElement;if(viaLink||!a||a===body||!a.isConnected)focusRoute();},0);
  });
 
  /* Off-canvas navigation on narrow screens */
@@ -2958,7 +2962,10 @@ html body #layout #content #lifecycle-stages+.reader-entry-links>li>a .ui-stage-
   const h1=content.querySelector(':scope > h1');if(!h1)return;
   const nodes=[h1];let n=h1.nextElementSibling;
   while(n&&n.matches('p.reader-home-description,ul.reader-home-links')){nodes.push(n);n=n.nextElementSibling;}
+  // Moving a focused node blurs it; the h1 may hold focus from the route change.
+  const focused=d.activeElement,keep=nodes.some(n=>n.contains(focused));
   const hero=d.createElement('section');hero.className='ui-hero';h1.before(hero);hero.append(...nodes);
+  if(keep&&focused.isConnected)focused.focus({preventScroll:true});
  }
 
  /* Section path: 설정·실행 참고 and 전체 점검 항목 belong to the 생애주기 점검 tab */
@@ -3110,23 +3117,35 @@ html body #layout #content #lifecycle-stages+.reader-entry-links>li>a .ui-stage-
   const url=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
   const a=d.createElement('a');a.href=url;a.download='lifecycle-verdicts-'+stamp+'.csv';body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
-  toast('판정 '+tally(rows).done+'개를 CSV로 저장했습니다');
+  // Some in-app browsers ignore downloads, so this says what was started, not that it was saved.
+  toast('판정 '+tally(rows).done+'개를 CSV 파일로 내려받습니다');
  }
- function resetVerdicts(){
+ // Two presses instead of confirm(): some in-app browsers (WKWebView) return false from it silently.
+ let resetTimer=0;
+ function disarmReset(button){clearTimeout(resetTimer);if(button){delete button.dataset.armed;button.textContent='판정 모두 지우기';}}
+ function resetVerdicts(button){
   const keys=storedVerdictKeys(),count=Math.max(tally(lifecycleRows()).done,keys.length);if(!count)return;
-  if(!confirm('이 브라우저에 저장된 판정 '+count+'개를 모두 지울까요?\n지운 판정은 되돌릴 수 없습니다. 필요하면 먼저 CSV로 내보내세요.'))return;
+  if(button&&!button.dataset.armed){
+   button.dataset.armed='1';button.textContent='한 번 더 누르면 '+count+'개 삭제';
+   toast('지운 판정은 되돌릴 수 없습니다. 필요하면 먼저 CSV로 내보내세요.');
+   clearTimeout(resetTimer);resetTimer=setTimeout(()=>disarmReset(button),5000);
+   return;
+  }
+  disarmReset(button);
   try{for(const k of keys)localStorage.removeItem(k);}catch{}
   try{readerLifecycleVerdictFallback.clear();}catch{}
   try{readerViewCache.clear();}catch{}
   for(const input of content.querySelectorAll('.lifecycle-verdicts input:checked'))input.checked=false;
   for(const b of content.querySelectorAll('.lifecycle-verdict-clear'))b.hidden=true;
   updateVerdicts();toast('판정 '+count+'개를 지웠습니다');
+  // The pressed button is now disabled and has lost focus; keep keyboard users in the panel.
+  const title=content.querySelector('#ui-verdict-title');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
  }
  d.addEventListener('change',e=>{if(e.target.closest?.('.lifecycle-verdicts'))updateVerdicts();});
  d.addEventListener('click',e=>{
   if(e.target.closest?.('.lifecycle-verdict-clear'))updateVerdicts();
   else if(e.target.closest?.('[data-ui-export]'))exportVerdicts();
-  else if(e.target.closest?.('[data-ui-reset]'))resetVerdicts();
+  else if(e.target.closest?.('[data-ui-reset]'))resetVerdicts(e.target.closest('[data-ui-reset]'));
  });
 
  /* Printing: open every collapsed section so the paper copy is complete, then restore */
@@ -3135,7 +3154,8 @@ html body #layout #content #lifecycle-stages+.reader-entry-links>li>a .ui-stage-
   printOpened=[];
   // The reader fills some sections in its 'toggle' handlers; run them now (printing does not wait).
   for(let pass=0;pass<8;pass++){
-   const closed=[...content.querySelectorAll('details:not([open])')];if(!closed.length)break;
+   // Scenario references would clone their whole card from 부록 A (585 times on that page).
+   const closed=[...content.querySelectorAll('details:not([open]):not(.scenario-reference)')];if(!closed.length)break;
    for(const el of closed){el.open=true;printOpened.push(el);el.dispatchEvent(new Event('toggle'));}
   }
  });
@@ -3190,8 +3210,12 @@ html body #layout #content #lifecycle-stages+.reader-entry-links>li>a .ui-stage-
  }
  new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(afterRender);}}).observe(content,{childList:true,subtree:true});
  if(navlinks)new MutationObserver(()=>spySetup()).observe(navlinks,{childList:true});
- afterRender();labelPager();
+ // Reveal first: the CSS hides the view until ui-ready, and the work below measures layout.
+ // All of it runs in this task, so the uncomposed view is never painted.
  body.classList.add('ui-ready');
+ afterRender();labelPager();
+ // The reader scrolled to a linked section (&anchor=) in a frame where the view was still hidden.
+ try{const at=readerQuery().get('anchor');if(at&&readerMode()!=='map')readerOpenAnchor(content,at);}catch{}
 })();
 </script>
 <script>document.body.classList.add("ui-ready")</script>
