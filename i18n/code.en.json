@@ -790,9 +790,9 @@
 "en": "'FIPS requirements apply'"
 },
 {
-"lit": "'LLM 서빙엔진 보안 프레임워크'",
+"lit": "'LLM 서빙엔진 보안 검증 프레임워크'",
 "action": "translate",
-"en": "'LLM Serving Engine Security Framework'"
+"en": "'LLM Serving Engine Security Verification Framework'"
 },
 {
 "lit": "'P2P KV 오프로딩(vLLM)'",

@@ -1,6 +1,6 @@
 {
  "doc1_slide1": {
-  "0": "LLM Serving Engine Security Framework",
+  "0": "LLM Serving Engine Security Verification Framework",
   "1": "Authentication and\naccess control",
   "2": "Model and\nsoftware\nintegrity",
   "3": "Input validation\nand execution\nsafety",
